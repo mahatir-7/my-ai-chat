@@ -1,0 +1,54 @@
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000}
+body{font-family:"Hind Siliguri",system-ui,sans-serif;color:#fff;display:flex;justify-content:center}
+.phone{--ac:#176BFF;position:relative;width:100%;max-width:430px;height:100%;overflow:hidden;display:flex;flex-direction:column;background:#020824}
+.phone[data-t="aurora"]{--ac:#1fd6a5}
+.phone[data-t="sunset"]{--ac:#ff6b4a}
+.phone[data-t="violet"]{--ac:#8b5cf6}
+.wa,.wb{position:absolute;inset:0;transition:opacity .7s ease}
+.wa{background:url(file_0000000077888211b212837395dcdb7a.png) center/cover no-repeat}
+.wb{background:url(file_00000000c1f48246be39d6975cd2d442.png) center/cover no-repeat;opacity:0}
+.wa::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.4))}
+.wb::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.phone.chat .wa{opacity:0}
+.phone.chat .wb{opacity:1}
+.phone[data-t="aurora"] .wa,.phone[data-t="aurora"] .wb{filter:hue-rotate(-60deg)}
+.phone[data-t="sunset"] .wa,.phone[data-t="sunset"] .wb{filter:hue-rotate(170deg)}
+.phone[data-t="violet"] .wa,.phone[data-t="violet"] .wb{filter:hue-rotate(50deg)}
+.ui{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(10px + env(safe-area-inset-bottom,0px))}
+.glass{background:rgba(255,255,255,.07);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.top{display:flex;align-items:center;justify-content:space-between}
+.rt{display:flex;gap:10px;align-items:center}
+.ib{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.13);padding:0;font:inherit}
+.ib.r{border-radius:50%}
+.av{width:42px;height:42px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:500;box-shadow:0 0 18px var(--ac)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#panel{margin-top:12px;padding:12px;border-radius:18px;display:none}
+#panel p{margin:0 0 8px;font-size:13px;color:rgba(255,255,255,.8)}
+.sws{display:flex;gap:8px}
+.sw{flex:1;height:40px;border-radius:12px;border:2px solid transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer;padding:0}
+.sw.on{border-color:#fff}
+.lg{flex:1;height:40px;border-radius:12px;border:2px solid transparent;color:#fff;background:rgba(255,255,255,.14);font:inherit;font-size:14px;cursor:pointer;padding:0}
+.lg.on{border-color:#fff}
+.hello{margin-top:auto;padding-bottom:6px}
+.hello h1{margin:0;font-size:32px;font-weight:500;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.hello p{margin:4px 0 0;font-size:18px;color:rgba(255,255,255,.88);text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.bar{width:60px;height:3px;border-radius:2px;background:var(--ac);margin-top:10px;box-shadow:0 0 12px var(--ac)}
+.cards{display:flex;flex-direction:column;gap:9px;margin:16px 0 14px;width:84%}
+.card{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:34px;font-size:16px;cursor:pointer}
+.card .l{color:var(--ac);filter:drop-shadow(0 0 8px var(--ac));display:flex}
+.card span{flex:1}
+.comp{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:34px}
+.comp input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;min-width:0;padding:8px 0}
+.comp input::placeholder{color:rgba(255,255,255,.55)}
+.send{width:44px;height:44px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px var(--ac);cursor:pointer}
+.nav{display:flex;justify-content:space-around;padding:12px 0 6px;font-size:11px;color:rgba(255,255,255,.65)}
+.nav div{text-align:center}
+.nav svg{display:block;margin:0 auto 2px;width:25px;height:25px}
+.nav .a{color:var(--ac);filter:drop-shadow(0 0 8px var(--ac))}
+.msgs{display:none}
+.phone.chat .msgs{display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto;padding:14px 0 10px;margin-top:6px}
+.phone.chat .hello,.phone.chat .cards,.phone.chat .nav,.phone.chat #panel{display:none!important}
+.b{max-width:88%;padding:11px 15px;border-radius:20px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.b.u{align-self:flex-end;background:var(--ac);box-shadow:0 0 18px var(--ac);border-bottom-right-radius:6px}
+.b.a{align-self:flex-start;border-bottom-left-radius:6px}

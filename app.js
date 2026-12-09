@@ -73,20 +73,26 @@ async function sendMsg() {
   chat.push({ role: "user", text: v });
   inp.value = "";
   var w = bubble("a", "…");
+  var ctrl = new AbortController();
+  var tm = setTimeout(function () { ctrl.abort(); }, 30000);
   try {
     var r = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: chat })
+      body: JSON.stringify({ messages: chat }),
+      signal: ctrl.signal
     });
-    var d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Error");
+    var txt = await r.text();
+    var d;
+    try { d = JSON.parse(txt); } catch (e2) { throw new Error("HTTP " + r.status + " " + txt.slice(0, 150)); }
+    if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
     w.textContent = d.reply;
     chat.push({ role: "model", text: d.reply });
   } catch (e) {
-    w.textContent = L[lang].err + e.message;
+    w.textContent = L[lang].err + (e.name === "AbortError" ? "timeout (30s), no reply from server" : e.message);
     chat.pop();
   }
+  clearTimeout(tm);
   busy = false;
   msgs.scrollTop = msgs.scrollHeight;
 }
@@ -101,6 +107,7 @@ document.getElementById("sd").addEventListener("click", sendMsg);
 document.getElementById("mb").addEventListener("click", function () {
   msgs.innerHTML = "";
   chat = [];
+  busy = false;
   inp.blur();
   chatOff();
 });

@@ -1,3 +1,4 @@
+(function () {
 var L = {
   bn: { hello: "হ্যালো!", sub: "আজ কী করতে চান?", c1: "নতুন কিছু শিখুন", c2: "ছবির বর্ণনা লিখুন", c3: "লিখুন বা কোড করুন", ph: "Lumivo-কে জিজ্ঞেস করুন…", home: "হোম", explore: "এক্সপ্লোর", hist: "হিস্টোরি", prof: "প্রোফাইল", theme: "থিম বেছে নিন", lang: "ভাষা", t1: "রাত", t2: "অরোরা", t3: "সন্ধ্যা", t4: "বেগুনি", p1: "আমি নতুন কিছু শিখতে চাই। ", p2: "আমাকে একটা ছবির বর্ণনা লিখে দাও: ", p3: "আমাকে একটা কোড লিখে দাও: ", err: "সমস্যা হয়েছে: " },
   en: { hello: "Hello!", sub: "What do you want to do today?", c1: "Learn something new", c2: "Write an image description", c3: "Write or code", ph: "Ask Lumivo…", home: "Home", explore: "Explore", hist: "History", prof: "Profile", theme: "Choose theme", lang: "Language", t1: "Night", t2: "Aurora", t3: "Sunset", t4: "Violet", p1: "I want to learn something new. ", p2: "Write an image description for me: ", p3: "Write some code for me: ", err: "Something went wrong: " }
@@ -8,7 +9,7 @@ var inp = document.getElementById("inp");
 var msgs = document.getElementById("msgs");
 var sws = document.querySelectorAll(".sw");
 var lgs = document.querySelectorAll(".lg");
-var history = [];
+var chat = [];
 var busy = false;
 var lang = "en";
 
@@ -69,22 +70,22 @@ async function sendMsg() {
   busy = true;
   chatOn();
   bubble("u", v);
-  history.push({ role: "user", text: v });
+  chat.push({ role: "user", text: v });
   inp.value = "";
   var w = bubble("a", "…");
   try {
     var r = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: history })
+      body: JSON.stringify({ messages: chat })
     });
     var d = await r.json();
     if (!r.ok) throw new Error(d.error || "Error");
     w.textContent = d.reply;
-    history.push({ role: "model", text: d.reply });
+    chat.push({ role: "model", text: d.reply });
   } catch (e) {
     w.textContent = L[lang].err + e.message;
-    history.pop();
+    chat.pop();
   }
   busy = false;
   msgs.scrollTop = msgs.scrollHeight;
@@ -99,7 +100,7 @@ document.getElementById("sd").addEventListener("mousedown", function (e) { e.pre
 document.getElementById("sd").addEventListener("click", sendMsg);
 document.getElementById("mb").addEventListener("click", function () {
   msgs.innerHTML = "";
-  history = [];
+  chat = [];
   inp.blur();
   chatOff();
 });
@@ -110,3 +111,4 @@ for (var k = 0; k < cards.length; k++) {
     inp.focus();
   });
 }
+})();

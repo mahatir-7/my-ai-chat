@@ -8,43 +8,65 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: "No messages" });
     }
     const recent = messages.slice(-20);
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [
-              {
-                text: "Your name is Lumivo. You are a helpful, friendly AI assistant. Always reply in the same language the user writes in. Keep answers clear.",
-              },
-            ],
+    const body = JSON.stringify({
+      system_instruction: {
+        parts: [
+          {
+            text: "Your name is Lumivo. You are a helpful, friendly AI assistant. Always reply in the same language the user writes in. Keep answers clear.",
           },
-          contents: recent.map((m) => ({
-            role: m.role === "user" ? "user" : "model",
-            parts: [{ text: String(m.text).slice(0, 4000) }],
-          })),
-        }),
+        ],
+      },
+      contents: recent.map((m) => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: String(m.text).slice(0, 4000) }],
+      })),
+    });
+    const models = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-2.5-flash-lite",
+      "gemini-3.5-flash",
+    ];
+    let lastErr = "No model available";
+    for (const model of models) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 6000);
+      try {
+        const r = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+            model +
+            ":generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": process.env.GEMINI_API_KEY,
+            },
+            body: body,
+            signal: ctrl.signal,
+          }
+        );
+        const data = await r.json();
+        clearTimeout(t);
+        if (r.ok) {
+          const parts =
+            (data.candidates &&
+              data.candidates[0] &&
+              data.candidates[0].content &&
+              data.candidates[0].content.parts) ||
+            [];
+          const text = parts.map((p) => p.text || "").join("");
+          return res.status(200).json({ reply: text || "Sorry, no reply." });
+        }
+        lastErr =
+          (data.error && data.error.message) || "API error " + r.status;
+      } catch (e) {
+        clearTimeout(t);
+        lastErr =
+          model + ": " + (e.name === "AbortError" ? "timeout" : "network error");
       }
-    );
-    const data = await r.json();
-    if (!r.ok) {
-      return res
-        .status(500)
-        .json({ error: (data.error && data.error.message) || "API error" });
     }
-    const parts =
-      (data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts) ||
-      [];
-    const text = parts.map((p) => p.text || "").join("");
-    res.status(200).json({ reply: text || "Sorry, no reply." });
+    res.status(500).json({ error: lastErr });
   } catch (e) {
     res.status(500).json({ error: "Server error" });
   }

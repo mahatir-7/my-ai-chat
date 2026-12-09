@@ -74,7 +74,7 @@ async function sendMsg() {
   inp.value = "";
   var w = bubble("a", "…");
   var ctrl = new AbortController();
-  var tm = setTimeout(function () { ctrl.abort(); }, 30000);
+  var tm = setTimeout(function () { ctrl.abort(); }, 15000);
   try {
     var r = await fetch("/api/chat", {
       method: "POST",
@@ -89,7 +89,7 @@ async function sendMsg() {
     w.textContent = d.reply;
     chat.push({ role: "model", text: d.reply });
   } catch (e) {
-    w.textContent = L[lang].err + (e.name === "AbortError" ? "timeout (30s), no reply from server" : e.message);
+    w.textContent = L[lang].err + (e.name === "AbortError" ? "timeout (15s), no reply from server" : e.message);
     chat.pop();
   }
   clearTimeout(tm);

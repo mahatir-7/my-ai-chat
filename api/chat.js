@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 
 const PROJECT_ID = "lumivo-d37ed";
+const DAILY_LIMIT = 20;
 const CERT_URL =
   "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 let certCache = { certs: null, exp: 0 };
@@ -47,25 +48,77 @@ async function verifyToken(token) {
   return payload;
 }
 
+function dayKey(uid) {
+  const d = new Date(Date.now() + 6 * 3600 * 1000);
+  return "lim:" + uid + ":" + d.toISOString().slice(0, 10);
+}
+
+async function redisCmd(cmds) {
+  const url = process.env.KV_REST_API_URL;
+  const tok = process.env.KV_REST_API_TOKEN;
+  if (!url || !tok) return null;
+  const r = await fetch(url + "/pipeline", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+    body: JSON.stringify(cmds),
+  });
+  if (!r.ok) throw new Error("db " + r.status);
+  return r.json();
+}
+
+async function useQuota(uid) {
+  const key = dayKey(uid);
+  const out = await redisCmd([
+    ["INCR", key],
+    ["EXPIRE", key, 90000],
+  ]);
+  if (!out) return { ok: true, used: 0 };
+  const used = Number(out[0] && out[0].result);
+  return { ok: used <= DAILY_LIMIT, used: used };
+}
+
+async function giveBack(uid) {
+  try {
+    await redisCmd([["DECR", dayKey(uid)]]);
+  } catch (e) {}
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Only POST" });
   }
+  let uid = "";
   try {
     const auth = req.headers.authorization || "";
     const token = auth.indexOf("Bearer ") === 0 ? auth.slice(7) : "";
+    let payload;
     try {
-      await verifyToken(token);
+      payload = await verifyToken(token);
     } catch (e) {
       return res
         .status(401)
         .json({ error: "Please sign in again (" + e.message + ")" });
     }
+    uid = payload.sub;
 
     const { messages } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages" });
     }
+
+    let q;
+    try {
+      q = await useQuota(uid);
+    } catch (e) {
+      return res.status(503).json({ error: "Limit check failed, try again" });
+    }
+    if (!q.ok) {
+      return res.status(429).json({
+        error:
+          "Daily limit reached (" + DAILY_LIMIT + " messages). Please come back tomorrow.",
+      });
+    }
+
     const recent = messages.slice(-20);
     const contents = recent.map((m) => {
       const parts = [];
@@ -137,8 +190,10 @@ module.exports = async (req, res) => {
           model + ": " + (e.name === "AbortError" ? "timeout" : "network error");
       }
     }
+    await giveBack(uid);
     res.status(500).json({ error: lastErr });
   } catch (e) {
+    if (uid) await giveBack(uid);
     res.status(500).json({ error: "Server error" });
   }
 };

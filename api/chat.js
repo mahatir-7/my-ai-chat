@@ -1,8 +1,67 @@
+const crypto = require("crypto");
+
+const PROJECT_ID = "lumivo-d37ed";
+const CERT_URL =
+  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+let certCache = { certs: null, exp: 0 };
+
+async function getCerts() {
+  const now = Date.now();
+  if (certCache.certs && now < certCache.exp) return certCache.certs;
+  const r = await fetch(CERT_URL);
+  const certs = await r.json();
+  let ttl = 3600;
+  const cc = r.headers.get("cache-control") || "";
+  const m = cc.match(/max-age=(\d+)/);
+  if (m) ttl = parseInt(m[1], 10);
+  certCache = { certs: certs, exp: now + ttl * 1000 };
+  return certs;
+}
+
+function b64(s) {
+  return Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+}
+
+async function verifyToken(token) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) throw new Error("bad token");
+  const header = JSON.parse(b64(parts[0]).toString());
+  const payload = JSON.parse(b64(parts[1]).toString());
+  if (header.alg !== "RS256") throw new Error("bad alg");
+  const certs = await getCerts();
+  const pem = certs[header.kid];
+  if (!pem) throw new Error("unknown key");
+  const pub = new crypto.X509Certificate(pem).publicKey;
+  const ok = crypto
+    .createVerify("RSA-SHA256")
+    .update(parts[0] + "." + parts[1])
+    .verify(pub, b64(parts[2]));
+  if (!ok) throw new Error("bad signature");
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.aud !== PROJECT_ID) throw new Error("bad aud");
+  if (payload.iss !== "https://securetoken.google.com/" + PROJECT_ID)
+    throw new Error("bad iss");
+  if (!payload.sub) throw new Error("no sub");
+  if (payload.exp < now) throw new Error("expired");
+  if (payload.iat > now + 300) throw new Error("bad iat");
+  return payload;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Only POST" });
   }
   try {
+    const auth = req.headers.authorization || "";
+    const token = auth.indexOf("Bearer ") === 0 ? auth.slice(7) : "";
+    try {
+      await verifyToken(token);
+    } catch (e) {
+      return res
+        .status(401)
+        .json({ error: "Please sign in again (" + e.message + ")" });
+    }
+
     const { messages } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages" });
@@ -12,7 +71,10 @@ module.exports = async (req, res) => {
       const parts = [];
       if (m.image && m.image.data && /^image\//.test(String(m.image.mime))) {
         parts.push({
-          inline_data: { mime_type: String(m.image.mime), data: String(m.image.data) },
+          inline_data: {
+            mime_type: String(m.image.mime),
+            data: String(m.image.data),
+          },
         });
       }
       let text = String(m.text || "").slice(0, 4000);

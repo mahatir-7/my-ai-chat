@@ -117,3 +117,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;padding:9px 16px;border-radius:22px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;white-space:nowrap}
 .toast.show{opacity:1}
 .confirm{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:86%;max-width:330px;padding:18px;border-radius:24px;z-index:60;text-align:center}
+.comp{order:2;margin-top:8px}
+.nav{order:3;margin-top:0}
+.main{order:1}
+.ui{display:flex;flex-direction:column}

@@ -59,7 +59,7 @@ window.lumivoToken = async function () {
 window.lumivoSignOut = function () { return signOut(auth); };
 
 onAuthStateChanged(auth, function (u) {
-  var info = u ? { name: u.displayName || "", email: u.email || "", photo: u.photoURL || "" } : null;
+  var info = u ? { uid: u.uid, name: u.displayName || "", email: u.email || "", photo: u.photoURL || "" } : null;
   window.lumivoUser = info;
   ov.style.display = u ? "none" : "flex";
   window.dispatchEvent(new CustomEvent("lumivo-user", { detail: info }));

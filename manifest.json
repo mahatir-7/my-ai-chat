@@ -1,0 +1,23 @@
+{
+  "name": "Lumivo",
+  "short_name": "Lumivo",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020a06",
+  "theme_color": "#020824",
+  "icons": [
+    {
+      "src": "Lumivo-icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "Lumivo-icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

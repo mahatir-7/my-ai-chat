@@ -5,65 +5,98 @@
 <title>Lumivo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#020824">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="extra.css">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
-<div class="phone" id="phone" data-t="night">
-  <div class="wa"></div>
-  <div class="wb"></div>
+<div class="app" id="app" data-w="A" data-t="night">
+  <div class="bg" id="bA"></div><div class="bg" id="bB"></div><div class="bg" id="bC"></div><div class="bg" id="bD"></div>
+  <div class="shade"></div>
+
   <div class="ui">
     <div class="top">
-      <div class="ib glass" id="mb"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
-      <div class="rt">
-        <button class="ib r glass" id="tb"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/></svg></button>
-        <div class="av">L</div>
+      <div class="left">
+        <button class="ib lg" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <button class="ib lg" id="homeTop" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+      </div>
+      <div class="right">
+        <div class="lang lg"><button id="lEn" class="on">EN</button><button id="lBn">বাংলা</button></div>
+        <button class="ib lg" id="palette" aria-label="Wallpaper"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/></svg></button>
+        <button class="av" id="avatar" aria-label="Profile"><span>L</span></button>
       </div>
     </div>
-    <div id="panel" class="glass">
-      <p data-i="theme">Choose theme</p>
-      <div class="sws">
-        <button class="sw on" data-t="night" data-i="t1" style="background:#3b46c9">Night</button>
-        <button class="sw" data-t="aurora" data-i="t2" style="background:#12a07c">Aurora</button>
-        <button class="sw" data-t="sunset" data-i="t3" style="background:#e0553c">Sunset</button>
-        <button class="sw" data-t="violet" data-i="t4" style="background:#7a4bd6">Violet</button>
+
+    <div class="panel lg shut" id="panel">
+      <p class="plabel" data-i="wp"></p>
+      <div class="row">
+        <button class="opt" id="oA"><div class="th" id="tA"></div><span>Dewdrop</span></button>
+        <button class="opt" id="oB"><div class="th" id="tB"></div><span>Moonlake</span></button>
       </div>
-      <p data-i="lang" style="margin-top:12px">Language</p>
-      <div class="sws">
-        <button class="lg" data-l="bn">বাংলা</button>
-        <button class="lg" data-l="en">English</button>
+      <div id="colors" class="hide">
+        <p class="plabel" data-i="tc"></p>
+        <div class="row">
+          <button class="cb" data-t="night" style="background:#3b46c9">Night</button>
+          <button class="cb" data-t="aurora" style="background:#12a07c">Aurora</button>
+          <button class="cb" data-t="sunset" style="background:#e0553c">Sunset</button>
+          <button class="cb" data-t="violet" style="background:#7a4bd6">Violet</button>
+        </div>
+      </div>
+      <p class="plabel" data-i="bl"></p>
+      <div class="row">
+        <button class="pill" id="bOff" data-i="off"></button>
+        <button class="pill" id="bOn" data-i="on"></button>
+      </div>
+      <div class="row">
+        <button class="pill" id="cx" data-i="cx"></button>
+        <button class="pill sv" id="sv" data-i="sv"></button>
       </div>
     </div>
-    <div class="msgs" id="msgs"></div>
-    <div class="hello">
-      <h1 data-i="hello">Hello!</h1>
-      <p data-i="sub">What do you want to do today?</p>
-      <div class="bar"></div>
+
+    <div class="main" id="main">
+      <div class="home" id="home">
+        <h1 id="h1">Hello</h1>
+        <p data-i="sub"></p>
+        <div class="bar"></div>
+        <button class="card lg" data-pk="p1"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg><span data-i="c1"></span></button>
+        <button class="card lg" data-pk="p2"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span data-i="c2"></span></button>
+        <button class="card lg" data-pk="p3"><svg viewBox="0 0 24 24"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></svg><span data-i="c3"></span></button>
+      </div>
+      <div class="msgs" id="msgs"></div>
     </div>
-    <div class="cards">
-      <div class="card glass" data-pk="p1"><span class="l"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg></span><span data-i="c1">Learn something new</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-      <div class="card glass" data-pk="p2"><span class="l"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></span><span data-i="c2">Write an image description</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-      <div class="card glass" data-pk="p3"><span class="l"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></svg></span><span data-i="c3">Write or code</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-    </div>
-    <div id="prev"><img id="pimg" alt=""><div class="x" id="px">×</div></div>
-    <div class="comp glass">
-      <div class="ib2" id="pl"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+
+    <div class="prev hide" id="prev"><img id="pimg" alt=""><button id="px" aria-label="Remove">×</button></div>
+
+    <div class="comp lg">
+      <button class="ib2" id="plus" aria-label="Add image"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <input id="inp" placeholder="Ask Lumivo…" autocomplete="off">
-      <div class="ib2" id="mic"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></div>
-      <div class="send" id="sd"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+      <button class="ib2" id="mic" aria-label="Voice"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+      <button class="send" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
-    <input type="file" id="file" accept="image/*">
-    <div class="nav">
-      <div class="a"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="home">Home</span></div>
-      <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></svg><span data-i="explore">Explore</span></div>
-      <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-i="hist">History</span></div>
-      <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-i="prof">Profile</span></div>
-    </div>
+    <input type="file" id="file" accept="image/*" class="hide">
+
+    <nav class="nav lg" id="nav">
+      <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="home"></span></button>
+      <button data-go="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></svg><span data-i="explore"></span></button>
+      <button data-go="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-i="history"></span></button>
+      <button data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-i="profile"></span></button>
+    </nav>
   </div>
+
+  <div class="scrim hide" id="scrim"></div>
+  <div class="drawer lg hide" id="drawer">
+    <button id="dNew"><span data-i="newchat"></span></button>
+    <button id="dPanel"><span data-i="wp"></span></button>
+    <button id="dOut" class="danger"><span data-i="out"></span></button>
+  </div>
+
+  <div class="sheet lg hide" id="sheet">
+    <div class="sh-head"><span id="shT"></span><button class="mini" id="shX">×</button></div>
+    <div id="shBody"></div>
+  </div>
+
+  <div class="toast lg" id="toast"><span id="tt"></span></div>
 </div>
 <script src="app.js"></script>
-<script src="actions.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>

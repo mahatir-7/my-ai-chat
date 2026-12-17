@@ -1,7 +1,7 @@
 const crypto = require("crypto");
 
 const PROJECT_ID = "lumivo-d37ed";
-const DAILY_LIMIT = 20;
+const DAILY_LIMIT = 50;
 const CERT_URL =
   "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 let certCache = { certs: null, exp: 0 };
@@ -12,8 +12,7 @@ async function getCerts() {
   const r = await fetch(CERT_URL);
   const certs = await r.json();
   let ttl = 3600;
-  const cc = r.headers.get("cache-control") || "";
-  const m = cc.match(/max-age=(\d+)/);
+  const m = (r.headers.get("cache-control") || "").match(/max-age=(\d+)/);
   if (m) ttl = parseInt(m[1], 10);
   certCache = { certs: certs, exp: now + ttl * 1000 };
   return certs;
@@ -72,9 +71,9 @@ async function useQuota(uid) {
     ["INCR", key],
     ["EXPIRE", key, 90000],
   ]);
-  if (!out) return { ok: true, used: 0 };
+  if (!out) return { ok: true };
   const used = Number(out[0] && out[0].result);
-  return { ok: used <= DAILY_LIMIT, used: used };
+  return { ok: used <= DAILY_LIMIT };
 }
 
 async function giveBack(uid) {
@@ -82,6 +81,18 @@ async function giveBack(uid) {
     await redisCmd([["DECR", dayKey(uid)]]);
   } catch (e) {}
 }
+
+const SYSTEM =
+  "Your name is Lumivo. You are a helpful, friendly AI assistant. " +
+  "LANGUAGE RULES, follow strictly: " +
+  "1) If the user's latest message is in Bengali script, reply in Bengali. " +
+  "2) If it is plain English, reply in English. " +
+  "3) If it is Bengali written in English letters (Banglish, e.g. 'ami bhalo achi'), reply in Banglish in English letters. " +
+  "4) If the user writes in any other language (Hindi, Spanish, Arabic etc.) and does not ask for a specific reply language, reply in English. " +
+  "5) If the user explicitly asks for a reply in a specific language (e.g. 'Hindi te bolo', 'say it in Spanish', 'Spanish e bolo'), reply in that language. " +
+  "6) Greetings like 'hi' or 'hii' get an English reply. " +
+  "You can look at images the user sends. If asked to translate, give only the translation unless asked for more. " +
+  "Keep answers clear. Use **double asterisks** only around a few important words.";
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -95,9 +106,7 @@ module.exports = async (req, res) => {
     try {
       payload = await verifyToken(token);
     } catch (e) {
-      return res
-        .status(401)
-        .json({ error: "Please sign in again (" + e.message + ")" });
+      return res.status(401).json({ error: "Please sign in again (" + e.message + ")" });
     }
     uid = payload.sub;
 
@@ -114,8 +123,7 @@ module.exports = async (req, res) => {
     }
     if (!q.ok) {
       return res.status(429).json({
-        error:
-          "Daily limit reached (" + DAILY_LIMIT + " messages). Please come back tomorrow.",
+        error: "Daily limit reached (" + DAILY_LIMIT + " messages). Please come back tomorrow.",
       });
     }
 
@@ -123,12 +131,7 @@ module.exports = async (req, res) => {
     const contents = recent.map((m) => {
       const parts = [];
       if (m.image && m.image.data && /^image\//.test(String(m.image.mime))) {
-        parts.push({
-          inline_data: {
-            mime_type: String(m.image.mime),
-            data: String(m.image.data),
-          },
-        });
+        parts.push({ inline_data: { mime_type: String(m.image.mime), data: String(m.image.data) } });
       }
       let text = String(m.text || "").slice(0, 4000);
       if (!text && parts.length) text = "Describe this image.";
@@ -136,13 +139,7 @@ module.exports = async (req, res) => {
       return { role: m.role === "user" ? "user" : "model", parts: parts };
     });
     const body = JSON.stringify({
-      system_instruction: {
-        parts: [
-          {
-            text: "Your name is Lumivo. You are a helpful, friendly AI assistant. Always reply in the same language the user writes in. You can look at images the user sends. If asked to translate, translate accurately and give only the translation unless asked for more. Keep answers clear.",
-          },
-        ],
-      },
+      system_instruction: { parts: [{ text: SYSTEM }] },
       contents: contents,
     });
     const models = [
@@ -157,9 +154,7 @@ module.exports = async (req, res) => {
       const t = setTimeout(() => ctrl.abort(), 8000);
       try {
         const r = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-            model +
-            ":generateContent",
+          "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
           {
             method: "POST",
             headers: {
@@ -174,20 +169,15 @@ module.exports = async (req, res) => {
         clearTimeout(t);
         if (r.ok) {
           const parts =
-            (data.candidates &&
-              data.candidates[0] &&
-              data.candidates[0].content &&
-              data.candidates[0].content.parts) ||
-            [];
+            (data.candidates && data.candidates[0] && data.candidates[0].content &&
+              data.candidates[0].content.parts) || [];
           const text = parts.map((p) => p.text || "").join("");
           return res.status(200).json({ reply: text || "Sorry, no reply." });
         }
-        lastErr =
-          (data.error && data.error.message) || "API error " + r.status;
+        lastErr = (data.error && data.error.message) || "API error " + r.status;
       } catch (e) {
         clearTimeout(t);
-        lastErr =
-          model + ": " + (e.name === "AbortError" ? "timeout" : "network error");
+        lastErr = model + ": " + (e.name === "AbortError" ? "timeout" : "network error");
       }
     }
     await giveBack(uid);

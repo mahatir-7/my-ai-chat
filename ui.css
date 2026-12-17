@@ -6,7 +6,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .hide{display:none!important}
 .shut{display:none!important}
 
-.app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;overflow:hidden;background:#020a06;--ac:#35d07f;--nm:#a6f0a3}
+.app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;overflow:hidden;background:#020a06;--ac:#35d07f;--nm:#a6f0a3;display:flex;flex-direction:column}
 .app[data-w="B"]{--ac:#176BFF;--nm:#9cc9ff}
 .app[data-w="B"][data-t="aurora"]{--ac:#1fd6a5}
 .app[data-w="B"][data-t="sunset"]{--ac:#ff6b4a}
@@ -27,8 +27,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .lg{position:relative;background:rgba(255,255,255,.07);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.12),0 8px 26px rgba(0,0,0,.2);color:#fff}
 .lg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1));pointer-events:none}
 
-.ui{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-left:12px;padding-right:12px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ui{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-left:12px;padding-right:12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
 .left,.right{display:flex;gap:8px;align-items:center}
 .ib{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center}
 .ib2{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
@@ -55,8 +55,9 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .pill.on{border-color:#fff;background:var(--ac)}
 .pill.sv{background:var(--ac)}
 
-/* মাঝের অংশ: উপরে বাটন/হোম, মাঝে চ্যাট, নিচে সবসময় Ask Lumivo বার */
-.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:10px}
+/* মাঝের অংশ: হোমের শুভেচ্ছা/কার্ড বা চ্যাট */
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+.home{flex:none}
 .home h1{margin:0;font-size:26px;font-weight:500;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .nm{color:var(--nm)}
 .home p{margin:3px 0 4px;font-size:14px;opacity:.9;text-shadow:0 2px 10px rgba(0,0,0,.5)}
@@ -85,20 +86,20 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .prev img{width:72px;height:72px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.3)}
 .prev button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#000;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
 
-/* Ask Lumivo বার: সবসময় দেখাবে (হোম ও চ্যাট) */
-.comp{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 8px;border-radius:30px;margin:8px 12px 0;background:rgba(255,255,255,.07);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 26px rgba(0,0,0,.2);flex:none;position:relative;z-index:6}
-.comp input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;padding:8px 6px;position:relative}
-.comp input::placeholder{color:rgba(255,255,255,.65)}
-.ib2.rec{background:#ff3b5c;box-shadow:0 0 14px #ff3b5c}
-.send{width:38px;height:38px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 18px var(--ac)}
-
-/* নিচের মেনু: শুধু হোমে, চ্যাট শুরু হলে সম্পূর্ণ লুকানো */
-.nav{position:absolute;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;padding:8px 6px;border-radius:26px;z-index:5;background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.8);-webkit-backdrop-filter:blur(14px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 26px rgba(0,0,0,.25)}
+/* নিচের মেনু: হোমে কার্ডের নিচে, চ্যাটে লুকানো */
+.nav{display:flex;justify-content:space-around;padding:8px 6px;border-radius:26px;margin-top:12px;flex:none;background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.8);-webkit-backdrop-filter:blur(14px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 26px rgba(0,0,0,.25)}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;opacity:.7;padding:4px 8px;position:relative}
 .nav button.on{opacity:1;color:var(--ac)}
 .nav button:active{transform:scale(.94)}
 .nav svg{width:24px;height:24px}
 .app.chat .nav{display:none!important}
+
+/* Ask Lumivo বার: সবসময় নিচে, পুরো প্রস্থে */
+.comp{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 8px;border-radius:30px;margin-top:10px;flex:none;width:100%;background:rgba(255,255,255,.07);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 26px rgba(0,0,0,.2)}
+.comp input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;padding:8px 6px;position:relative}
+.comp input::placeholder{color:rgba(255,255,255,.65)}
+.ib2.rec{background:#ff3b5c;box-shadow:0 0 14px #ff3b5c}
+.send{width:38px;height:38px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 18px var(--ac)}
 
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:20}
 .drawer{position:absolute;left:12px;top:calc(66px + env(safe-area-inset-top,0px));width:250px;padding:10px;border-radius:24px;z-index:21;display:flex;flex-direction:column;gap:6px}

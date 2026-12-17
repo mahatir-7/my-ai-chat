@@ -125,3 +125,9 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .comp{order:2;margin:14px 0 0 0;position:relative}
 .nav{order:3;position:relative;bottom:auto;left:auto;right:auto;margin:14px 0 0 0}
 .ui{justify-content:flex-end}
+/* ===== বারের ফাঁক ও ক্রম ঠিক করা ===== */
+.ui{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.main{flex:0 1 auto;min-height:0;overflow-y:auto;justify-content:flex-end}
+.comp{position:relative;margin:0 0 12px 0;width:100%;flex:none;order:2}
+.nav{position:relative;bottom:auto;left:auto;right:auto;margin:0;flex:none;order:3}
+.app.chat .nav{display:none!important}

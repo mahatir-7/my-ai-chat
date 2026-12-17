@@ -22,10 +22,7 @@ var EX = {
 };
 
 var IC = {
-  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
-  home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   play: '<polygon points="6 4 20 12 6 20 6 4"/>',
@@ -36,30 +33,36 @@ var IC = {
   explore: '<circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/>',
   history: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  palette: '<circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/>',
-  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'
+  home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'
 };
 function svgOf(n) { return '<svg viewBox="0 0 24 24">' + IC[n] + '</svg>'; }
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function fmt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
-function T(k) { return (L[lang] && L[lang][k]) || L.en[k] || ""; }
 
 var app = $("app"), inp = $("inp"), msgs = $("msgs"), sheet = $("sheet"), shBody = $("shBody");
 var lang = localStorage.getItem("lumivo-lang") || "en";
+function T(k) { return (L[lang] && L[lang][k]) || L.en[k] || ""; }
+
 var saved = { w: "A", t: "night", blur: false };
 try { var s0 = JSON.parse(localStorage.getItem("lumivo-look") || "null"); if (s0) saved = s0; } catch (e) {}
 var C = { w: saved.w, t: saved.t, blur: saved.blur };
 var S = { w: saved.w, t: saved.t, blur: saved.blur };
-var chatOn = false, busy = false, cur = [], curId = null, pending = null, recog = null, recOn = false;
-var convs = [];
-try { convs = JSON.parse(localStorage.getItem("lumivo-chats") || "[]"); } catch (e) {}
-window.lumivoUser = window.lumivoUser || null;
 
-function saveChats() { localStorage.setItem("lumivo-chats", JSON.stringify(convs.slice(0, 40))); }
+var chatOn = false, busy = false, cur = [], curId = null, pending = null, recog = null, recOn = false;
+var uid = "guest";
+var convs = [];
+
+function chatKey() { return "lumivo-chats:" + uid; }
+function loadConvs() {
+  convs = [];
+  try { convs = JSON.parse(localStorage.getItem(chatKey()) || "[]"); } catch (e) { convs = []; }
+}
+function saveChats() { localStorage.setItem(chatKey(), JSON.stringify(convs.slice(0, 40))); }
 function findConv() { for (var i = 0; i < convs.length; i++) if (convs[i].id === curId) return convs[i]; return null; }
 function scrollEnd() { msgs.scrollTop = msgs.scrollHeight; }
+loadConvs();
 
 var tmT = null;
 function toast(m) {
@@ -105,12 +108,24 @@ function updateAvatar() {
   if (u && u.photo) av.innerHTML = '<img src="' + esc(u.photo) + '" referrerpolicy="no-referrer" alt="">';
   else av.innerHTML = "<span>" + esc(u && u.name ? u.name.charAt(0).toUpperCase() : "L") + "</span>";
 }
-window.addEventListener("lumivo-user", function (e) { window.lumivoUser = e.detail; updateHello(); updateAvatar(); });
+
+window.addEventListener("lumivo-user", function (e) {
+  var info = e.detail;
+  window.lumivoUser = info;
+  var newUid = info && info.uid ? info.uid : "guest";
+  if (newUid !== uid) {
+    uid = newUid;
+    loadConvs();
+    resetChat();
+  }
+  updateHello();
+  updateAvatar();
+});
 
 function applyLook() {
   app.setAttribute("data-w", S.w);
   app.setAttribute("data-t", S.t);
-  app.className = "app" + (chatOn ? " chat" : "") + (recOn ? "" : "");
+  app.className = "app" + (chatOn ? " chat" : "");
   var key = chatOn ? (S.blur ? (S.w === "A" ? "C" : "D") : S.w) : S.w;
   var ks = ["A", "B", "C", "D"];
   for (var i = 0; i < 4; i++) $("b" + ks[i]).className = "bg" + (ks[i] === key ? " on" : "");
@@ -372,7 +387,7 @@ async function request() {
     var txt = await r.text();
     var d;
     try { d = JSON.parse(txt); } catch (e2) { throw new Error(T("err")); }
-    if (!r.ok) throw new Error(d.error || T("err"));
+    if (!r.ok) throw new Error(typeof d.error === "string" ? d.error : T("err"));
     var item = { role: "model", text: d.reply, fb: 0 };
     cur.push({ role: "model", text: d.reply });
     if (conv) conv.items.push(item);
@@ -385,7 +400,7 @@ async function request() {
     er.className = "turn a";
     var eb = document.createElement("div");
     eb.className = "b a lg";
-    eb.textContent = e.name === "AbortError" ? T("err") : e.message;
+    eb.textContent = e.name === "AbortError" ? T("err") : (e.message || T("err"));
     er.appendChild(eb);
     msgs.appendChild(er);
   }
@@ -531,7 +546,7 @@ $("homeTop").onclick = goHome;
 $("dNew").onclick = function () { closeDrawer(); goHome(); };
 $("dPanel").onclick = function () { closeDrawer(); openPanel(); };
 $("dOut").onclick = function () { closeDrawer(); confirmBox(T("outQ"), function () { if (window.lumivoSignOut) window.lumivoSignOut(); }); };
-$("shX").onclick = function () { closeSheet(); setNav(chatOn ? "home" : "home"); };
+$("shX").onclick = function () { closeSheet(); setNav("home"); };
 
 var nb = document.querySelectorAll("#nav button");
 for (var n = 0; n < nb.length; n++) {

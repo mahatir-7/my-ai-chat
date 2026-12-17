@@ -121,3 +121,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .nav{order:3;margin-top:0}
 .main{order:1}
 .ui{display:flex;flex-direction:column}
+.main{order:1}
+.comp{order:2;margin:14px 0 0 0;position:relative}
+.nav{order:3;position:relative;bottom:auto;left:auto;right:auto;margin:14px 0 0 0}
+.ui{justify-content:flex-end}

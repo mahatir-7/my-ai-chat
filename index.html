@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#020824">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="Lumivo-icon-192x192.png">
+<link rel="apple-touch-icon" href="Lumivo-icon-512x512.png">
 </head>
 <body>
 <div class="app" id="app" data-w="A" data-t="night">
@@ -64,6 +67,13 @@
       <div class="msgs" id="msgs"></div>
     </div>
 
+    <nav class="nav lg" id="nav">
+      <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="home"></span></button>
+      <button data-go="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></svg><span data-i="explore"></span></button>
+      <button data-go="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-i="history"></span></button>
+      <button data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-i="profile"></span></button>
+    </nav>
+
     <div class="prev hide" id="prev"><img id="pimg" alt=""><button id="px" aria-label="Remove">×</button></div>
 
     <div class="comp lg">
@@ -73,13 +83,6 @@
       <button class="send" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
     <input type="file" id="file" accept="image/*" class="hide">
-
-    <nav class="nav lg" id="nav">
-      <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="home"></span></button>
-      <button data-go="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></svg><span data-i="explore"></span></button>
-      <button data-go="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-i="history"></span></button>
-      <button data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-i="profile"></span></button>
-    </nav>
   </div>
 
   <div class="scrim hide" id="scrim"></div>

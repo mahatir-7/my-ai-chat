@@ -27,7 +27,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .lg{position:relative;background:rgba(255,255,255,.07);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.12),0 8px 26px rgba(0,0,0,.2);color:#fff}
 .lg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1));pointer-events:none}
 
-.ui{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-left:12px;padding-right:12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.ui{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-left:12px;padding-right:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
 .left,.right{display:flex;gap:8px;align-items:center}
 .ib{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center}
@@ -55,8 +55,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .pill.on{border-color:#fff;background:var(--ac)}
 .pill.sv{background:var(--ac)}
 
-/* মাঝের অংশ: হোমের শুভেচ্ছা/কার্ড বা চ্যাট */
-.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+/* মাঝের অংশ: হোম (কার্ড) বা চ্যাট, বাকি সব জায়গা নেবে */
+.main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .home{flex:none}
 .home h1{margin:0;font-size:26px;font-weight:500;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .nm{color:var(--nm)}
@@ -82,11 +82,11 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .ab svg{width:16px;height:16px}
 .ab.on{background:var(--ac);box-shadow:0 0 12px var(--ac)}
 
-.prev{position:relative;align-self:flex-start;margin:0 0 6px 6px;width:72px;height:72px}
+.prev{position:relative;align-self:flex-start;margin:0 0 6px 6px;width:72px;height:72px;flex:none}
 .prev img{width:72px;height:72px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.3)}
 .prev button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#000;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
 
-/* নিচের মেনু: হোমে কার্ডের নিচে, চ্যাটে লুকানো */
+/* নিচের মেনু: হোমে দেখাবে, চ্যাটে লুকাবে */
 .nav{display:flex;justify-content:space-around;padding:8px 6px;border-radius:26px;margin-top:12px;flex:none;background:rgba(255,255,255,.07);backdrop-filter:blur(14px) saturate(1.8);-webkit-backdrop-filter:blur(14px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 26px rgba(0,0,0,.25)}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;opacity:.7;padding:4px 8px;position:relative}
 .nav button.on{opacity:1;color:var(--ac)}
@@ -94,8 +94,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .nav svg{width:24px;height:24px}
 .app.chat .nav{display:none!important}
 
-/* Ask Lumivo বার: সবসময় নিচে, পুরো প্রস্থে */
-.comp{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 8px;border-radius:30px;margin-top:10px;flex:none;width:100%;background:rgba(255,255,255,.07);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 26px rgba(0,0,0,.2)}
+/* Ask Lumivo বার: সবসময় নিচে, পুরো প্রস্থে, নেভের নিচে */
+.comp{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 8px;border-radius:30px;margin-top:12px;flex:none;width:100%;background:rgba(255,255,255,.07);backdrop-filter:blur(12px) saturate(1.8);-webkit-backdrop-filter:blur(12px) saturate(1.8);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 26px rgba(0,0,0,.2)}
 .comp input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;padding:8px 6px;position:relative}
 .comp input::placeholder{color:rgba(255,255,255,.65)}
 .ib2.rec{background:#ff3b5c;box-shadow:0 0 14px #ff3b5c}
@@ -117,17 +117,6 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;padding:9px 16px;border-radius:22px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;white-space:nowrap}
 .toast.show{opacity:1}
 .confirm{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:86%;max-width:330px;padding:18px;border-radius:24px;z-index:60;text-align:center}
-.comp{order:2;margin-top:8px}
-.nav{order:3;margin-top:0}
+.comp{order:2;margin-top:12px}
+.nav{order:3;margin-top:12px}
 .main{order:1}
-.ui{display:flex;flex-direction:column}
-.main{order:1}
-.comp{order:2;margin:14px 0 0 0;position:relative}
-.nav{order:3;position:relative;bottom:auto;left:auto;right:auto;margin:14px 0 0 0}
-.ui{justify-content:flex-end}
-/* ===== বারের ফাঁক ও ক্রম ঠিক করা ===== */
-.ui{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-.main{flex:0 1 auto;min-height:0;overflow-y:auto;justify-content:flex-end}
-.comp{position:relative;margin:0 0 12px 0;width:100%;flex:none;order:2}
-.nav{position:relative;bottom:auto;left:auto;right:auto;margin:0;flex:none;order:3}
-.app.chat .nav{display:none!important}
